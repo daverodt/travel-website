@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vietnam & Indonesia 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #f5f0e8;
+      --deep: #1a1a2e;
+      --gold: #c9a84c;
+      --rust: #b5451b;
+      --sage: #5a7a5a;
+      --sand: #e8dcc8;
+      --ink: #2c2c3e;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--deep);
+      color: var(--cream);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      z-index: 10;
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(to bottom, rgba(26,26,46,0.92) 0%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .header-title h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--cream);
+      line-height: 1.1;
+    }
+    .header-title h1 em {
+      font-style: italic;
+      color: var(--gold);
+    }
+    .header-title span {
+      font-size: 0.75rem;
+      font-weight: 300;
+      color: rgba(245,240,232,0.55);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .trip-badge {
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid rgba(201,168,76,0.4);
+      padding: 5px 12px;
+      border-radius: 20px;
+      background: rgba(26,26,46,0.6);
+    }
+
+    /* ── MAP ── */
+    #map {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    /* ── LEGEND ── */
+    .legend {
+      position: absolute;
+      bottom: 28px;
+      left: 20px;
+      z-index: 10;
+      background: rgba(26,26,46,0.88);
+      border: 1px solid rgba(201,168,76,0.25);
+      border-radius: 10px;
+      padding: 12px 16px;
+      backdrop-filter: blur(8px);
+    }
+    .legend-title {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      color: rgba(245,240,232,0.7);
+      margin-bottom: 4px;
+    }
+    .legend-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ── POPUP ── */
+    .gm-style .custom-popup {
+      display: none;
+    }
+
+    .popup-overlay {
+      position: absolute;
+      top: 0; right: 0;
+      width: 340px;
+      height: 100%;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .popup-card {
+      position: absolute;
+      top: 50%;
+      right: 20px;
+      transform: translateY(-50%) translateX(20px);
+      width: 320px;
+      background: rgba(26,26,46,0.97);
+      border: 1px solid rgba(201,168,76,0.35);
+      border-radius: 14px;
+      padding: 22px 22px 18px;
+      pointer-events: all;
+      opacity: 0;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    .popup-card.visible {
+      opacity: 1;
+      transform: translateY(-50%) translateX(0);
+    }
+    .popup-card::-webkit-scrollbar { width: 4px; }
+    .popup-card::-webkit-scrollbar-track { background: transparent; }
+    .popup-card::-webkit-scrollbar-thumb { background: rgba(201,168,76,0.3); border-radius: 2px; }
+
+    .popup-close {
+      position: absolute;
+      top: 14px; right: 14px;
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      border: 1px solid rgba(245,240,232,0.2);
+      background: transparent;
+      color: rgba(245,240,232,0.6);
+      font-size: 14px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+    }
+    .popup-close:hover {
+      background: rgba(201,168,76,0.15);
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    .popup-day-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+    .popup-city {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--cream);
+      margin-bottom: 4px;
+      line-height: 1.2;
+    }
+    .popup-date {
+      font-size: 0.72rem;
+      color: rgba(245,240,232,0.45);
+      margin-bottom: 16px;
+      letter-spacing: 0.05em;
+    }
+
+    .popup-divider {
+      height: 1px;
+      background: linear-gradient(to right, rgba(201,168,76,0.4), transparent);
+      margin-bottom: 14px;
+    }
+
+    .popup-activities {
+      list-style: none;
+    }
+    .popup-activities li {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 7px 0;
+      font-size: 0.82rem;
+      color: rgba(245,240,232,0.8);
+      line-height: 1.45;
+      border-bottom: 1px solid rgba(245,240,232,0.06);
+    }
+    .popup-activities li:last-child {
+      border-bottom: none;
+    }
+    .activity-bullet {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--gold);
+      flex-shrink: 0;
+      margin-top: 6px;
+    }
+
+    /* ── DAY COUNTER ── */
+    .day-counter {
+      position: absolute;
+      bottom: 28px;
+      right: 20px;
+      z-index: 10;
+      background: rgba(26,26,46,0.88);
+      border: 1px solid rgba(201,168,76,0.25);
+      border-radius: 10px;
+      padding: 10px 16px;
+      text-align: center;
+      backdrop-filter: blur(8px);
+    }
+    .day-counter .count {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1;
+    }
+    .day-counter .label {
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: rgba(245,240,232,0.45);
+      margin-top: 2px;
+    }
+
+    /* Custom marker styles injected via JS */
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-title">
+      <h1>Vietnam &amp; <em>Indonesia</em></h1>
+      <span>Family Trip · April – May 2026</span>
+    </div>
+    <div class="trip-badge">36 days · 12 cities</div>
+  </header>
+
+  <div id="map"></div>
+
+  <div class="legend">
+    <div class="legend-title">Countries</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#c9a84c"></div>Vietnam</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#b5451b"></div>Indonesia</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#5a7a5a"></div>Transit / Other</div>
+  </div>
+
+  <div class="day-counter">
+    <div class="count">36</div>
+    <div class="label">Days</div>
+  </div>
+
+  <div class="popup-overlay">
+    <div class="popup-card" id="popupCard">
+      <button class="popup-close" id="popupClose">✕</button>
+      <div class="popup-day-label" id="popupDayLabel"></div>
+      <div class="popup-city" id="popupCity"></div>
+      <div class="popup-date" id="popupDate"></div>
+      <div class="popup-divider"></div>
+      <ul class="popup-activities" id="popupActivities"></ul>
+    </div>
+  </div>
+
+  <script>
+    // ── ITINERARY DATA ──
+    const stops = [
+      {
+        id: 1,
+        day: "Day 1",
+        city: "Guadalajara",
+        country: "transit",
+        date: "Sun, Apr 5",
+        lat: 20.6597, lng: -103.3496,
+        activities: ["Departure day — GDL to SAN"]
+      },
+      {
+        id: 2,
+        day: "Day 2",
+        city: "San Diego → Seoul",
+        country: "transit",
+        date: "Mon, Apr 6",
+        lat: 32.7157, lng: -117.1611,
+        activities: ["Flight SAN → Korea", "Departure 7:30 AM"]
+      },
+      {
+        id: 3,
+        day: "Day 3",
+        city: "Hanoi",
+        country: "vietnam",
+        date: "Tue, Apr 7",
+        lat: 21.0285, lng: 105.8542,
+        activities: ["Korea → HAN flight", "Arrive Hanoi 21:30 (8:30 AM CST)"]
+      },
+      {
+        id: 4,
+        day: "Day 4",
+        city: "Ha Giang",
+        country: "vietnam",
+        date: "Wed, Apr 8",
+        lat: 22.8025, lng: 104.9784,
+        activities: ["Bus: Hanoi → Ha Giang", "Ha Giang → Quan Ba", "Check in & explore Quan Ba"]
+      },
+      {
+        id: 5,
+        day: "Day 5",
+        city: "Ha Giang Loop — Dong Van",
+        country: "vietnam",
+        date: "Thu, Apr 9",
+        lat: 23.2691, lng: 105.3697,
+        activities: ["Ha Giang Loop", "Quan Ba → Dong Van", "Motorbike through karst mountains"]
+      },
+      {
+        id: 6,
+        day: "Day 6",
+        city: "Ha Giang Loop — Meo Vac",
+        country: "vietnam",
+        date: "Fri, Apr 10",
+        lat: 23.1472, lng: 105.4108,
+        activities: ["Dong Van → Ma Pi Leng Pass", "Ma Pi Leng Pass (scenic viewpoint)", "Meo Vac → Du Gia"]
+      },
+      {
+        id: 7,
+        day: "Day 7",
+        city: "Ha Giang → Hanoi",
+        country: "vietnam",
+        date: "Sat, Apr 11",
+        lat: 22.8025, lng: 104.9784,
+        activities: ["Du Gia → Ha Giang", "Ha Giang → Hanoi (return)"]
+      },
+      {
+        id: 8,
+        day: "Day 8",
+        city: "Ha Long Bay Cruise",
+        country: "vietnam",
+        date: "Sun, Apr 12",
+        lat: 20.9101, lng: 107.1839,
+        activities: ["Depart Hanoi to cruise terminal", "Board Ha Long Bay cruise", "Limestone karst islands & kayaking"]
+      },
+      {
+        id: 9,
+        day: "Day 9",
+        city: "Ninh Binh",
+        country: "vietnam",
+        date: "Mon, Apr 13",
+        lat: 20.2506, lng: 105.9745,
+        activities: ["Cruise ends 12 PM", "Lo Han shuttle to Ninh Binh", "Arrive Ninh Binh — explore"]
+      },
+      {
+        id: 10,
+        day: "Day 10",
+        city: "Ninh Binh",
+        country: "vietnam",
+        date: "Tue, Apr 14",
+        lat: 20.2506, lng: 105.9745,
+        activities: ["Full day in Ninh Binh", "Trang An boat tour", "Hoa Lu ancient capital", "Mua Cave & viewpoint"]
+      },
+      {
+        id: 11,
+        day: "Day 11",
+        city: "Hanoi",
+        country: "vietnam",
+        date: "Wed, Apr 15",
+        lat: 21.0285, lng: 105.8542,
+        activities: ["Ninh Binh → Hanoi", "Old Quarter exploration", "Hoan Kiem Lake"]
+      },
+      {
+        id: 12,
+        day: "Day 12",
+        city: "Hanoi",
+        country: "vietnam",
+        date: "Thu, Apr 16",
+        lat: 21.0285, lng: 105.8542,
+        activities: ["Free day in Hanoi", "Temple of Literature", "Street food tour"]
+      },
+      {
+        id: 13,
+        day: "Day 13",
+        city: "Hoi An",
+        country: "vietnam",
+        date: "Fri, Apr 17",
+        lat: 15.8801, lng: 108.3380,
+        activities: ["Fly Hanoi → Hoi An (Da Nang)", "Check in & evening in Ancient Town", "Lantern-lit old streets"]
+      },
+      {
+        id: 14,
+        day: "Day 14",
+        city: "Hue",
+        country: "vietnam",
+        date: "Sat, Apr 18",
+        lat: 16.4637, lng: 107.5909,
+        activities: ["Day trip Hue (round trip from Hoi An)", "Imperial Citadel", "Thien Mu Pagoda", "Perfume River"]
+      },
+      {
+        id: 15,
+        day: "Day 15",
+        city: "Hoi An",
+        country: "vietnam",
+        date: "Sun, Apr 19",
+        lat: 15.8801, lng: 108.3380,
+        activities: ["Full day in Hoi An", "Ancient Town walking tour", "Tailors & local markets"]
+      },
+      {
+        id: 16,
+        day: "Day 16",
+        city: "Hoi An",
+        country: "vietnam",
+        date: "Mon, Apr 20",
+        lat: 15.8801, lng: 108.3380,
+        activities: ["Hoi An", "My Son Sanctuary", "Cooking class or beach"]
+      },
+      {
+        id: 17,
+        day: "Day 17",
+        city: "Hoi An",
+        country: "vietnam",
+        date: "Tue, Apr 21",
+        lat: 15.8801, lng: 108.3380,
+        activities: ["Last morning in Hoi An", "Fly to Ho Chi Minh City"]
+      },
+      {
+        id: 18,
+        day: "Day 18",
+        city: "Ho Chi Minh City",
+        country: "vietnam",
+        date: "Wed, Apr 22",
+        lat: 10.8231, lng: 106.6297,
+        activities: ["Arrive Ho Chi Minh City", "District 1 exploration", "Bến Thành Market"]
+      },
+      {
+        id: 19,
+        day: "Day 19",
+        city: "Ho Chi Minh City",
+        country: "vietnam",
+        date: "Thu, Apr 23",
+        lat: 10.8231, lng: 106.6297,
+        activities: ["11:30 AM – 1:00 PM: Banquet Lunch", "War Remnants Museum", "Reunification Palace"]
+      },
+      {
+        id: 20,
+        day: "Day 20",
+        city: "Ho Chi Minh City",
+        country: "vietnam",
+        date: "Fri, Apr 24",
+        lat: 10.8231, lng: 106.6297,
+        activities: ["Mekong Delta Adventure (departs 11 PM)", "Cu Chi Tunnels", "Evening departure on Mekong tour"]
+      },
+      {
+        id: 21,
+        day: "Day 21",
+        city: "Ho Chi Minh City",
+        country: "vietnam",
+        date: "Sat, Apr 25",
+        lat: 10.8231, lng: 106.6297,
+        activities: ["Mekong Delta Adventure returns 7 PM", "🎊 Nelson's Wedding!", "3–4 PM: Tea Ceremony", "4–6 PM: Reception & Toast", "6–9 PM: Dinner & Entertainment"]
+      },
+      {
+        id: 22,
+        day: "Day 22",
+        city: "Ho Chi Minh City → Bali",
+        country: "transit",
+        date: "Sun, Apr 26",
+        lat: 10.8231, lng: 106.6297,
+        activities: ["Fly Ho Chi Minh → Bali (Vietnam Airlines)", "Transit day"]
+      },
+      {
+        id: 23,
+        day: "Day 23",
+        city: "Labuan Bajo",
+        country: "indonesia",
+        date: "Mon, Apr 27",
+        lat: -8.4952, lng: 119.8833,
+        activities: ["Fly Bali → Labuan Bajo", "Check in to Liveaboard", "Komodo National Park"]
+      },
+      {
+        id: 24,
+        day: "Days 24–26",
+        city: "Liveaboard — Komodo",
+        country: "indonesia",
+        date: "Tue–Thu, Apr 28–30",
+        lat: -8.5833, lng: 119.5000,
+        activities: ["Liveaboard sailing through Komodo", "Komodo Dragon sighting (Komodo Island)", "Padar Island panoramic hike", "Diving & snorkeling daily", "Pink Beach", "Manta ray encounters"]
+      },
+      {
+        id: 25,
+        day: "Day 27",
+        city: "Labuan Bajo",
+        country: "indonesia",
+        date: "Fri, May 1",
+        lat: -8.4952, lng: 119.8833,
+        activities: ["End of Liveaboard", "Fly Labuan Bajo → Jakarta or Yogyakarta"]
+      },
+      {
+        id: 26,
+        day: "Day 28",
+        city: "Yogyakarta",
+        country: "indonesia",
+        date: "Sat, May 2",
+        lat: -7.7956, lng: 110.3695,
+        activities: ["Arrive Yogyakarta", "Afternoon: Centro Yogyakarta", "Sultan's Palace (Kraton)", "Malioboro Street shopping"]
+      },
+      {
+        id: 27,
+        day: "Day 29",
+        city: "Yogyakarta — Prambanan",
+        country: "indonesia",
+        date: "Sun, May 3",
+        lat: -7.7524, lng: 110.4914,
+        activities: ["Prambanan Temple complex", "Ramayana Ballet at sunset", "Explore temple grounds"]
+      },
+      {
+        id: 28,
+        day: "Day 30",
+        city: "Yogyakarta — Borobudur",
+        country: "indonesia",
+        date: "Mon, May 4",
+        lat: -7.6079, lng: 110.2038,
+        activities: ["Borobudur Sunrise Experience (early morning)", "Borobudur Temple full visit", "World's largest Buddhist monument"]
+      },
+      {
+        id: 29,
+        day: "Day 31",
+        city: "Malang / Mount Bromo",
+        country: "indonesia",
+        date: "Tue, May 5",
+        lat: -7.9666, lng: 112.6326,
+        activities: ["Scenic train Yogyakarta → Malang (7 hrs)", "Picked up 11:30 PM at Surabaya train station", "Transfer towards Bromo"]
+      },
+      {
+        id: 30,
+        day: "Day 32",
+        city: "Mount Bromo",
+        country: "indonesia",
+        date: "Wed, May 6",
+        lat: -7.9425, lng: 112.9530,
+        activities: ["3:30–6:00 AM: Mount Bromo Sunrise Jeep Tour", "Penanjakan viewpoint at dawn", "Walk to crater rim", "Transfer to Surabaya afterwards"]
+      },
+      {
+        id: 31,
+        day: "Day 33",
+        city: "Bali — Ubud",
+        country: "indonesia",
+        date: "Thu, May 7",
+        lat: -8.5069, lng: 115.2625,
+        activities: ["Fly Surabaya → Bali", "Ubud: temples & rice terraces", "Waterfalls & jungle walks"]
+      },
+      {
+        id: 32,
+        day: "Days 34–35",
+        city: "Bali — Ubud",
+        country: "indonesia",
+        date: "Fri–Sat, May 8–9",
+        lat: -8.5069, lng: 115.2625,
+        activities: ["Ubud temples & cascadas", "Tegallalang Rice Terraces", "Tirta Empul holy springs", "Monkey Forest", "Local markets & spa"]
+      },
+      {
+        id: 33,
+        day: "Day 35",
+        city: "Nusa Penida",
+        country: "indonesia",
+        date: "Sat, May 9",
+        lat: -8.7278, lng: 115.5444,
+        activities: ["🚤 Ferry: Bali → Nusa Penida", "Motorbike around island", "Kelingking Beach (T-Rex cliff)", "Broken Beach & Angel's Billabong"]
+      },
+      {
+        id: 34,
+        day: "Day 36",
+        city: "Nusa Penida",
+        country: "indonesia",
+        date: "Sun, May 10",
+        lat: -8.7278, lng: 115.5444,
+        activities: ["Nusa Penida full day", "Crystal Bay snorkeling", "Manta Point diving", "Sunset views"]
+      },
+      {
+        id: 35,
+        day: "Day 37",
+        city: "Amed, Bali",
+        country: "indonesia",
+        date: "Mon, May 11",
+        lat: -8.3500, lng: 115.6500,
+        activities: ["🚤 Ferry back to Bali", "Drive to Amed (east Bali)", "Diving & beach", "USAT Liberty shipwreck dive"]
+      },
+      {
+        id: 36,
+        day: "Day 38",
+        city: "Uluwatu, Bali",
+        country: "indonesia",
+        date: "Tue, May 12",
+        lat: -8.8291, lng: 115.0849,
+        activities: ["Amed → Uluwatu", "Surfing at Uluwatu", "Uluwatu Temple at sunset", "Kecak fire dance"]
+      },
+      {
+        id: 37,
+        day: "Day 39",
+        city: "Uluwatu, Bali",
+        country: "indonesia",
+        date: "Wed, May 13",
+        lat: -8.8291, lng: 115.0849,
+        activities: ["Surf session", "Uluwatu Temple", "Padang Padang Beach", "Depart: Denpasar → LAX, 11 PM"]
+      }
+    ];
+
+    const colorMap = {
+      vietnam: '#c9a84c',
+      indonesia: '#b5451b',
+      transit: '#5a7a5a'
+    };
+
+    let map, markers = [], infoWindows = [];
+    let activeMarker = null;
+
+    function initMap() {
+      map = new google.maps.Map(document.getElementById('map'), {
+        center: { lat: 5.0, lng: 112.0 },
+        zoom: 5,
+        mapTypeId: 'terrain',
+        styles: [
+          { elementType: 'geometry', stylers: [{ color: '#1a1a2e' }] },
+          { elementType: 'labels.text.fill', stylers: [{ color: '#9e9e9e' }] },
+          { elementType: 'labels.text.stroke', stylers: [{ color: '#1a1a2e' }] },
+          { featureType: 'administrative.country', elementType: 'geometry.stroke', stylers: [{ color: '#4d4d6b' }, { weight: 1 }] },
+          { featureType: 'administrative.province', elementType: 'geometry.stroke', stylers: [{ visibility: 'off' }] },
+          { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#0d1b2a' }] },
+          { featureType: 'water', elementType: 'labels.text.fill', stylers: [{ color: '#4a6080' }] },
+          { featureType: 'landscape', elementType: 'geometry', stylers: [{ color: '#232340' }] },
+          { featureType: 'road', stylers: [{ visibility: 'off' }] },
+          { featureType: 'poi', stylers: [{ visibility: 'off' }] },
+          { featureType: 'transit', stylers: [{ visibility: 'off' }] },
+          { featureType: 'administrative.locality', elementType: 'labels.text.fill', stylers: [{ color: '#8888aa' }] },
+        ],
+        disableDefaultUI: true,
+        zoomControl: true,
+        zoomControlOptions: { position: google.maps.ControlPosition.RIGHT_CENTER },
+        gestureHandling: 'greedy'
+      });
+
+      // Draw route line
+      const routeCoords = stops.map(s => ({ lat: s.lat, lng: s.lng }));
+      new google.maps.Polyline({
+        path: routeCoords,
+        geodesic: true,
+        strokeColor: 'rgba(201,168,76,0.35)',
+        strokeOpacity: 1,
+        strokeWeight: 1.5,
+        map
+      });
+
+      // Create markers
+      stops.forEach(stop => {
+        const color = colorMap[stop.country];
+
+        const svgMarker = {
+          path: google.maps.SymbolPath.CIRCLE,
+          scale: 7,
+          fillColor: color,
+          fillOpacity: 0.9,
+          strokeColor: '#fff',
+          strokeWeight: 1.5,
+        };
+
+        const marker = new google.maps.Marker({
+          position: { lat: stop.lat, lng: stop.lng },
+          map,
+          icon: svgMarker,
+          title: stop.city,
+          animation: google.maps.Animation.DROP,
+          zIndex: stop.id
+        });
+
+        marker.addListener('click', () => showPopup(stop, marker));
+        markers.push(marker);
+      });
+    }
+
+    function showPopup(stop, marker) {
+      const card = document.getElementById('popupCard');
+      document.getElementById('popupDayLabel').textContent = stop.day;
+      document.getElementById('popupCity').textContent = stop.city;
+      document.getElementById('popupDate').textContent = stop.date;
+
+      const ul = document.getElementById('popupActivities');
+      ul.innerHTML = '';
+      stop.activities.forEach(act => {
+        const li = document.createElement('li');
+        li.innerHTML = `<span class="activity-bullet"></span><span>${act}</span>`;
+        ul.appendChild(li);
+      });
+
+      card.classList.add('visible');
+
+      // Pan map slightly left to give room for card
+      map.panTo({ lat: stop.lat, lng: stop.lng });
+    }
+
+    document.getElementById('popupClose').addEventListener('click', () => {
+      document.getElementById('popupCard').classList.remove('visible');
+    });
+  </script>
+
+  <!-- Replace YOUR_API_KEY with your actual Google Maps API key -->
+  <script async defer
+    src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAKFkJIg5EleSRMnm1EIR4OY9BHoPhmdIg&callback=initMap">
+  </script>
+
+</body>
+</html>
